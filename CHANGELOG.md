@@ -6,6 +6,19 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-15
+
+### Added
+
+- `DoctrineCheckInLedger` implements `Phil\Checkin\Contract\AdmissionHistory`: the admissions of credentials read
+  back in the order scanned, for the report of the passes of several days of `phil/checkin`. With `store: doctrine`
+  or `memory`, the ledger is aliased as `AdmissionHistory` too; an application's own ledger aliases it itself.
+
+### Changed
+
+- Requires `phil/checkin` 0.2.0-alpha, released beside this version, for `AdmissionHistory`; earlier versions are no
+  longer accepted.
+
 ## 0.2.1-alpha - 2026-12-08
 
 ### Changed
