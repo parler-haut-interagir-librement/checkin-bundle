@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=3327a182d046b7e008732fcdb1395ef5772627c4917845dbd9d825e1cbdbcb99 -->
+<!-- phil-dev source-sha256=7825b80fe72a73609ae909af824c5ec5e7929362ee10c930a7a1bba4bf7c0d06 -->
 # phil/checkin-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin-bundle)
 
 **L'enregistrement à l'entrée d'une application Symfony : lu en ligne, décidé hors ligne, enregistré une seule fois.**
 
@@ -84,7 +86,7 @@ l'application : voyez [Points d'extension](doc/fr/extension-points.md).
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 avec sa protection CSRF active, Doctrine DBAL 4.5 et `phil/checkin`.
+PHP 8.5 ou plus récent, Symfony 8.2.2 avec sa protection CSRF active, Doctrine DBAL 4.5 et `phil/checkin`.
 
 ## Contribuer
 

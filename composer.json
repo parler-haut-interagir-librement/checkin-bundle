@@ -23,7 +23,7 @@
     "require": {
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
-        "phil/checkin": "^0.2@dev",
+        "phil/checkin": "^0.2.1@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/config": "^8.2",
@@ -50,6 +50,9 @@
         "symfony/panther": "^2.4",
         "symfony/routing": "^8.2.2"
     },
+    "conflict": {
+        "symfony/routing": "<8.2.2"
+    },
     "suggest": {
         "doctrine/orm": "To add the check-in table to the schema the ORM generates",
         "symfony/asset-mapper": "To serve the desk controller and its stylesheet without a build step",
@@ -71,7 +74,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

@@ -1,5 +1,7 @@
 # phil/checkin-bundle
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/checkin-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/checkin-bundle)
+
 **Check-in at the door of a Symfony application: scanned online, decided offline, recorded once.**
 
 phil/checkin-bundle puts `phil/checkin` in a Symfony application. It builds the desk on the application's resolvers
@@ -80,7 +82,7 @@ application's: see [Extension points](doc/extension-points.md).
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 with its CSRF protection on, Doctrine DBAL 4.5, and `phil/checkin`.
+PHP 8.5 or later, Symfony 8.2.2 with its CSRF protection on, Doctrine DBAL 4.5, and `phil/checkin`.
 
 ## Contributing
 

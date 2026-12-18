@@ -6,6 +6,44 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-18
+
+### Added
+
+- `profiles`: the profile of the devices — `kiosk`, `scanner` or `desk` of `phil/checkin` — by default and by
+  checkpoint, or answered by the application's `Application\Contract\DeviceProfiles` named in `profiles.provider`;
+  the service is aliased for the application's own screens, such as a search by name, to ask.
+- `DeskConfig::for()` gives the controller the profile and its `actions`; the controller keeps to them.
+
+### Changed
+
+- `CheckInRecorded::synchronised()` takes the `CheckIn` the synchronisation wrote, in place of the scan, the checkpoint,
+  the device and the conflict.
+- Requires `phil/checkin` 0.2.1-alpha, for `SyncReport::recorded()` and the device profiles; earlier versions are no
+  longer accepted.
+- The default profile is `scanner`: entries, exits, offline and labels, as before.
+- Accepts `phil/checkin` 0.3, the minor version its main branch opens, as well as 0.2.1.
+
+### Security
+
+- A journal that repeats an identifier for another scan no longer hides the scan recorded from the listeners of
+  `CheckInRecorded`, nor dispatches one never recorded: the endpoint dispatches the check-ins the synchronisation wrote,
+  never the scans sent. Before, the statuses were matched back to the scans by identifier, the last one winning: a scan
+  recorded, then a collision under its identifier, dispatched nothing, and a scan rejected, then one recorded under its
+  identifier, dispatched both.
+- The endpoints keep to the closed list of actions of the device's profile, after CVE-2026-131166 of pretix, where a
+  kiosk could search attendees by name: a `kiosk` lets holders in, online, and gets 403 `not_allowed` for an exit, a
+  manifest or a journal; its answers carry no label, and the controller shows none, sends no exit and keeps nothing
+  offline. The bundle searches nobody by name; an application's search serves a `desk` only.
+- Offline, a credential the manifest revokes stays revoked when a listener of `phil-checkin:lookup` answers for its
+  code: a signed code outlives its revocation, and a listener's answer could admit it. Tested after CVE-2026-127138 of
+  pretix: a ticket revoked, the network cut, the scan refused and journaled as revoked.
+- The documentation no longer lends `phil/qr-attendance` a listener of `phil-checkin:lookup`: no package answers it yet,
+  and offline a signed code the manifest does not hold is refused.
+- Refuses `symfony/routing` before 8.2.2 when installed: the package runs it when the application has it, and the
+  security releases of Symfony of 2026-12-16 fix the advisories on the earlier versions, which are no longer accepted.
+  The advisories fixed: `symfony/routing` `CVE-2026-149619`, `CVE-2026-149620` and `CVE-2026-149621`.
+
 ## 0.3.1-alpha - 2026-12-16
 
 ### Security
