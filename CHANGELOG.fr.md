@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee40c4189e9111d9f6ad916097f494d873e9f45e6d14ab4fa4d02fd019313677 -->
+<!-- phil-dev source-sha256=a5ef168588db858535eedf005404795d64ca3b8d9a702b35605e1a4d77d537d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.6.0-alpha - 2026-12-29
+
+### Ajouté
+
+- Le poste avertit l'équipe quand une personne entre alors que sa présence était à vérifier, en ligne ou hors ligne, et
+  ne retient personne : les cibles facultatives `toConfirm` et `confirm`, l'action `#confirm`, `data-to-confirm`,
+  l'événement `confirmed` et le libellé `toConfirm`, en anglais et en français. Sans la cible, l'avertissement va avec le
+  résultat. **Ajoutez les deux cibles à votre page** : voyez
+  [Une présence à confirmer](doc/fr/javascript.md#une-présence-à-confirmer).
+- `POST /scan` répond `toConfirm`, et l'événement `checked` le porte.
+
+### Modifié
+
+- Demande `phil/checkin` 0.4, qui dit quand une présence est à vérifier.
+
+### Corrigé
+
+- Le registre dit qu'une présence est à vérifier quand une sortie lue hors ligne est synchronisée après le retour de la
+  personne, comptée comme sortie alors qu'elle était sur le site, ou quand une personne à l'intérieur s'est vu refuser sa
+  sortie, son titre révoqué ou la porte n'étant pas la sienne. Les lectures déjà inscrites sont lues de la même
+  façon : aucune migration.
+- `POST /scan` répond `attendance.toVerify`, et le poste le garde : hors ligne comme en ligne, une personne dont la
+  présence est à vérifier peut sortir.
 
 ## 0.5.0-alpha - 2026-12-26
 

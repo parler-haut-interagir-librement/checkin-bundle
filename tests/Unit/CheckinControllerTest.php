@@ -9,11 +9,14 @@ use Phil\Checkin\Attendance;
 use Phil\Checkin\CheckIn;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
+use Phil\Checkin\Credential;
 use Phil\Checkin\DeviceId;
 use Phil\Checkin\DeviceProfile;
+use Phil\Checkin\Direction;
 use Phil\Checkin\InMemoryCheckInLedger;
 use Phil\Checkin\Offline\OfflineSync;
 use Phil\Checkin\ScanId;
+use Phil\Checkin\ScanOutcome;
 use Phil\CheckinBundle\Application\Event\CheckInRecorded;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinController;
 use Phil\CheckinBundle\Infrastructure\Http\CheckinRequest;
@@ -59,9 +62,10 @@ final class CheckinControllerTest extends TestCase
         self::assertSame([
             'outcome' => 'admitted',
             'replayed' => false,
+            'toConfirm' => false,
             'id' => 's1',
             'credential' => ['id' => 'T-1', 'label' => 'Élise'],
-            'attendance' => ['entries' => 1, 'inside' => true, 'lastEntryAt' => $this->clock->now()->getTimestamp()],
+            'attendance' => ['entries' => 1, 'inside' => true, 'toVerify' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()],
         ], $this->json($response));
         self::assertSame('door-1', $this->ledger->all()[0]->device->value);
     }
@@ -74,16 +78,28 @@ final class CheckinControllerTest extends TestCase
         $out = $this->json($controller->scan($this->post(['code' => 'CODE-2', 'checkpoint' => 'hall', 'device' => 'door-1', 'direction' => 'out'])));
 
         self::assertSame('checked_out', $out['outcome']);
-        self::assertSame(['entries' => 1, 'inside' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()], $out['attendance']);
+        self::assertSame(['entries' => 1, 'inside' => false, 'toVerify' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()], $out['attendance']);
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', \is_string($out['id']) ? $out['id'] : '');
     }
 
     public function testAnUnknownCodeIsAnsweredWithoutCredential(): void
     {
         self::assertSame(
-            ['outcome' => 'unknown', 'replayed' => false, 'id' => null, 'credential' => null, 'attendance' => ['entries' => 0, 'inside' => false, 'lastEntryAt' => null]],
+            ['outcome' => 'unknown', 'replayed' => false, 'toConfirm' => false, 'id' => null, 'credential' => null, 'attendance' => ['entries' => 0, 'inside' => false, 'toVerify' => false, 'lastEntryAt' => null]],
             $this->json($this->controller()->scan($this->post(['code' => 'NOPE', 'checkpoint' => 'hall', 'device' => 'door-1']))),
         );
+    }
+
+    public function testAHolderLetInWhileTheirPresenceIsToVerifyIsToConfirm(): void
+    {
+        $this->ledger->append(CheckIn::decided(ScanId::of('in'), Credential::of('T-2'), CheckpointId::of('hall'), Direction::In, ScanOutcome::Admitted, DeviceId::of('door-1'), $this->clock->now(), $this->clock->now(), $this->ledger->attendance('T-2')));
+        $this->ledger->append(CheckIn::decided(ScanId::of('refused'), Credential::of('T-2'), CheckpointId::of('back-door'), Direction::Out, ScanOutcome::WrongCheckpoint, DeviceId::of('door-1'), $this->clock->now(), $this->clock->now(), $this->ledger->attendance('T-2')));
+
+        $this->clock->sleep(1);
+
+        $back = $this->json($this->controller()->scan($this->post(['code' => 'CODE-2', 'checkpoint' => 'hall', 'device' => 'door-1'])));
+
+        self::assertSame(['admitted', true], [$back['outcome'], $back['toConfirm']]);
     }
 
     public function testAScanSentAgainIsReplayed(): void

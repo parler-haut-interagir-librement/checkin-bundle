@@ -27,6 +27,7 @@ test('a revoked credential is refused before anything else', () => {
 test('an exit lets out only a holder inside', () => {
     assert.equal(decide({ ...fresh, inside: true, entries: 1, validUntil: 1 }, policy, 'out', 1000), 'checked_out');
     assert.equal(decide(fresh, policy, 'out', 1000), 'not_inside');
+    assert.equal(decide({ ...fresh, toVerify: true, entries: 1 }, policy, 'out', 1000), 'checked_out');
 });
 
 test('the opening is kept with its early window, the closing to its last second', () => {
@@ -46,11 +47,23 @@ test('a holder inside comes in again only without anti-passback, within the entr
 });
 
 test('an admission adds an entry, a check-out lets out, a refusal changes nothing', () => {
-    assert.deepEqual(apply(fresh, 'admitted'), { ...fresh, entries: 1, inside: true });
+    assert.deepEqual(apply(fresh, 'admitted'), { ...fresh, entries: 1, inside: true, toVerify: false });
     assert.deepEqual(apply({ ...fresh, entries: 1, inside: true }, 'checked_out'), {
         ...fresh,
         entries: 1,
         inside: false,
+        toVerify: false,
     });
     assert.equal(apply(fresh, 'expired'), fresh);
+});
+
+test('an exit refused to a holder inside leaves their presence to verify, which anti-passback does not hold back', () => {
+    const inside = { ...fresh, maxEntries: null, entries: 1, inside: true };
+    const doubt = apply(inside, 'revoked', 'out');
+
+    assert.deepEqual(doubt, { ...inside, toVerify: true });
+    assert.equal(decide(doubt, policy, 'in', 1000), 'admitted');
+    assert.equal(decide({ ...doubt, maxEntries: 1 }, policy, 'in', 1000), 'already_admitted');
+    assert.equal(apply(inside, 'revoked', 'in'), inside);
+    assert.equal(apply(fresh, 'revoked', 'out'), fresh);
 });
